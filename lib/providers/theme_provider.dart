@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final themeProvider =
+StateNotifierProvider<ThemeNotifier, ThemeMode>(
+      (ref) => ThemeNotifier(),
+);
+
+class ThemeNotifier extends StateNotifier<ThemeMode> {
+  ThemeNotifier() : super(ThemeMode.light) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    final p = await SharedPreferences.getInstance();
+    state =
+    p.getBool('dark') == true ? ThemeMode.dark : ThemeMode.light;
+  }
+
+  Future<void> toggle() async {
+    final p = await SharedPreferences.getInstance();
+    state = state == ThemeMode.dark
+        ? ThemeMode.light
+        : ThemeMode.dark;
+    await p.setBool('dark', state == ThemeMode.dark);
+  }
+}
